@@ -167,6 +167,22 @@ def test_marker_aware_inference_and_z_feedrate_passthrough(tmp_path: Path):
 
     assert TOOLPATH_START_MARKER in wrapped and TOOLPATH_END_MARKER in wrapped
 
+    # Verify template Cube thumbnails/metadata were replaced with artwork data
+    import io, json
+    from PIL import Image
+    with zipfile.ZipFile(archive) as z:
+        plate_json = json.loads(z.read("Metadata/plate_1.json").decode("utf-8"))
+        assert plate_json["bbox_objects"][0]["name"] == "map"
+        assert plate_json["bbox_all"][2] > plate_json["bbox_all"][0]
+
+        slice_xml = z.read("Metadata/slice_info.config").decode("utf-8")
+        assert 'name="map"' in slice_xml
+        assert 'layer_ranges="0 0"' in slice_xml
+
+        thumb = Image.open(io.BytesIO(z.read("Metadata/plate_1.png")))
+        assert thumb.size == (512, 512)
+        assert thumb.getbbox() is not None  # non-empty rendered artwork thumbnail
+
 
 def test_infer_gcode_profile_fallback():
     fallback = GCodeProfile(

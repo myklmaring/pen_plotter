@@ -11,8 +11,9 @@
 - [x] **Eliminate redundant G-code text round-trips:** Pass `Stroke` lists directly from `generate_gcode.py` into `plotter_effects.py` (`apply_effect_to_strokes`) inside `build_archive.py` instead of serializing and re-parsing tens of thousands of G-code lines.
 
 ## 2. Bambu Studio 3D Viewport Visualization (`backends/bambu.py`)
-- [ ] **Investigate Bambu Studio's `.gcode.3mf` preview parser:** Inspect a native Bambu Studio-sliced `.gcode.3mf` (`Metadata/plate_1.gcode` + `slice_info.config` / `project_settings.config`) to see what metadata or header structure triggers toolpath rendering without using fake `E` extrusion moves.
-- [ ] **Verify line-type visibility:** Test whether `; FEATURE:` / `; TYPE:` comments or specific `HEADER_BLOCK` / `CONFIG_BLOCK` tags allow Bambu Studio to display the top-right legend and render travel/toolpath lines natively *(note: `; CHANGE_LAYER`, `; Z_HEIGHT`, `; LAYER_HEIGHT`, and `; FEATURE: Outer wall` markers added; needs verification in Bambu Studio)*.
+- [x] **Investigate Bambu Studio's `.gcode.3mf` preview parser:** Confirmed via A/B tests that Bambu Studio's `GCodeViewer` strictly requires `E > 0` extrusion moves to render 3D toolpaths or display the Preview legend (`E0`, comments, and metadata alone leave it blank; a single `E0.001` wakes the legend with faint travel lines).
+- [x] **Embed real artwork thumbnails & job metadata:** Replaced the stale template `Cube` PNG thumbnails (`plate_1.png`, `plate_1_small.png`, `plate_no_light_1.png`, `top_1.png`, `pick_1.png`), `slice_info.config`, and `plate_1.json` in `backends/bambu.py` while keeping printable `.gcode.3mf` files strictly `E`-free.
+- [x] **Standardize on `visualize_gcode.py` for toolpath previewing:** Use `visualize_gcode.py` (Matplotlib interactive viewer & PNG export) as the default viewer instead of adding fake `E` extrusion moves for Bambu Studio's 3D viewport.
 
 ## 3. Paper Centering & Alignment Routine (`art_boundary_gcode.py`)
 - [x] **Build standalone `art_boundary_<preset>` generator (`art_boundary_gcode.py`):** Generate reusable hover-trace packages (`Z = 3.5 mm` with `G4 S2` corner dwells) across `6x6`, `a4`, and `letter` presets.

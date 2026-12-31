@@ -169,8 +169,10 @@ def strokes_to_gcode(strokes: list[Stroke], profile: GCodeProfile) -> str:
     lines: list[str] = [
         "G90 ; absolute positioning",
         "G21 ; millimeters",
-        f"G1 Z{profile.pen_up_z:.2f} F{profile.z_feedrate:g}",
     ]
+    if not strokes:
+        lines.append(f"G1 Z{profile.pen_up_z:.2f} F{profile.z_feedrate:g}")
+        return "\n".join(lines)
 
     for stroke in strokes:
         if len(stroke.points) < 2:
