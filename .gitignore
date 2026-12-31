@@ -1,0 +1,22 @@
+# Python / uv
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Generated plotter outputs
+boundaries/
+built/
+artwork/
+*.gcode
+*.gcode.3mf
+*_preview.png
+
+# Keep required Bambu template archive
+!configs/a1_template.gcode.3mf

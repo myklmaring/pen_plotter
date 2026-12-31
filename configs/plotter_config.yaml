@@ -1,0 +1,104 @@
+# ==============================================================================
+# Pen Plotter Pipeline Configuration
+# ==============================================================================
+
+# Optional parent directory for build_archive.py outputs (null = <input_dir>/<artwork_stem>/)
+output_dir: null
+
+machine:
+  backend: "bambu"             # Target firmware backend ("bambu" or "generic")
+  bed_width_mm: 256.0          # Physical X travel of build plate (mm)
+  bed_depth_mm: 256.0          # Physical Y travel of build plate (mm)
+  pen_offset_x: 0.0            # Pen tip X offset relative to nozzle (mm)
+  pen_offset_y: -31.5          # Pen tip Y offset relative to nozzle (mm) -> caps max Y reach to 224.5 mm
+  park_x: 128.0                # Bed presentation X position during M400 U1 setup pause (mm)
+  park_y: 220.0                # Bed presentation Y position during M400 U1 setup pause (mm)
+  pause_z_height: 30.0         # Z height during setup pause & end-of-job park (mm)
+  safe_travel_z: 6.0           # Minimum Z clearance before first XY move (mm)
+  max_z_height: 35.0           # Header max_z_height metadata for Bambu Studio (mm)
+  template_name: "a1_template.gcode.3mf"
+
+# Plotter density/speed profiles (overridable via --profile sparse | dense)
+active_profile: "sparse"
+
+profiles:
+  sparse:
+    description: "Conservative Z lift and tight merge tolerance for clean line art and curves"
+    motion:
+      pen_up_z: 5.0
+      draw_feedrate: 2400.0
+      travel_feedrate: 9000.0
+      z_feedrate: 3600.0
+    svg:
+      parser: "auto"
+      merge_algo: "vpype"
+      sort_algo: "none"
+      merge_tolerance_mm: 0.05
+      simplify_tolerance_mm: 0.05
+      optimize_order: false
+
+  dense:
+    description: "Low-hop Z clearance, aggressive intersection merging, and spatial sort for maps/stippling"
+    motion:
+      pen_up_z: 3.0
+      draw_feedrate: 3000.0
+      travel_feedrate: 12000.0
+      z_feedrate: 3600.0
+    svg:
+      parser: "auto"
+      merge_algo: "eulerian"
+      sort_algo: "morton"
+      merge_tolerance_mm: 0.20
+      simplify_tolerance_mm: 0.08
+      optimize_order: true
+
+paper:
+  active_preset: "6x6"         # Default preset name from paper.presets below (overridable via --paper)
+  margin_mm: 10.0              # Inner margin inside paper edges so strokes clear painter's tape (mm)
+  anchor: "center"             # "center" on reachable bed, or "custom" using custom_origin_xy
+  custom_origin_xy: [51.8, 51.8]
+  fit_mode: "fit"              # "fit" scales uniformly to usable paper; "actual" keeps 1:1 mm scale
+  rotate_auto: false           # Auto-rotate landscape art 90 deg on portrait paper (and vice versa)
+
+  # Named paper size presets (width_mm x height_mm)
+  # Oversized dimensions (like A4 Y=297mm) are automatically clamped to reachable bed area
+  presets:
+    6x6:
+      width_mm: 152.4
+      height_mm: 152.4
+    a4:
+      width_mm: 210.0
+      height_mm: 297.0
+    letter:
+      width_mm: 215.9
+      height_mm: 279.4
+    a5:
+      width_mm: 148.0
+      height_mm: 210.0
+    4x6:
+      width_mm: 101.6
+      height_mm: 152.4
+
+motion:
+  pen_down_z: 2.2              # Calibrated drawing Z height using gauge block (mm)
+  pen_up_z: 5.0                # Pen-up travel Z height between strokes (mm)
+  draw_feedrate: 2400.0        # Plotting speed while pen is down (mm/min)
+  travel_feedrate: 9000.0      # Rapid travel speed while pen is up (mm/min)
+  z_feedrate: 3600.0           # Pen lift/drop speed (mm/min)
+
+svg:
+  parser: "auto"               # "auto" (fast XML when eligible, else vpype), "fast", or "vpype"
+  merge_algo: "vpype"          # "vpype", "eulerian" (graph trail stitch), or "none"
+  sort_algo: "none"            # "none" or "morton" (2D Z-order spatial sort)
+  curve_tolerance_mm: 0.15     # Bezier curve quantization tolerance (smaller = smoother curves)
+  merge_tolerance_mm: 0.05     # Merges touching path endpoints to avoid unnecessary pen lifts
+  simplify_tolerance_mm: 0.05  # Removes redundant collinear points
+  optimize_order: false        # Legacy shorthand for eulerian merge + morton sort (keep false for serpentine)
+  flip_y: true                 # Converts SVG top-left Y=0 to G-code bottom-left Y=0
+
+effects:
+  default_effect: "none"       # Default effect when subcommand is omitted
+  default_join_style: "spline" # "spline" (cubic Bezier U-turns) or "linear"
+  default_padding_mm: 2.0      # Default border padding (mm)
+  max_connect_dist_mm: 150.0   # Max gap between row endpoints for serpentine stitching (mm)
+  row_y_tolerance_mm: 0.5      # Y-grouping tolerance for merging fragmented horizontal rows (mm)
