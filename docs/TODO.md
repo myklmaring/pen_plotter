@@ -3,12 +3,12 @@
 ## 0. Repository Structure & Folder Organization
 - [x] **Create `docs/` folder:** Move `ARCHITECTURE.md`, `PATH_OPTIMIZATION.md`, and `TODO.md` into `docs/` (keeping a short root `README.md` that links to them; `WORKFLOW.md` not yet created).
 - [x] **Create `configs/` folder:** Move `plotter_config.yaml` and `a1_template.gcode.3mf` into `configs/` and update `DEFAULT_CONFIG_PATH` / template resolution across the scripts.
-- [ ] **Create `effects/` package folder:** Organize post-processing and rendering modules into `effects/` (e.g., `effects/gcode_effects.py` for serpentine/border effects and `effects/raster_effects.py` for crosshatch/spiral/stipple image converters) *(held off for now; `plotter_effects.py` remains in root)*.
+- [x] **Create `effects/` package folder:** Organized post-processing and rendering modules into `effects/` (`effects/gcode_effects.py` for serpentine/border effects and a stub `effects/raster_effects.py` for future crosshatch/spiral/stipple image converters).
 
 ## 1. Performance Optimization for Dense Vector Maps (`generate_gcode.py`)
 - [x] **Fast XML parser + `sparse`/`dense` profiles (`configs/plotter_config.yaml`):** Bypass heavy `vpype` DOM parsing on polyline SVGs (`fast_parse_svg_polylines`) and add `--profile dense` with tight Z-hops (`pen_up_z: 3.0`, `z_feedrate: 3600`) and intersection merging.
 - [x] **Graph-based Eulerian trail stitching & `O(N log N)` spatial sort:** Replace `O(N²)` `linemerge`/`linesort` with 3×3 spatial-hash vertex clustering, angle-weighted Eulerian trail walking (`fast_merge_strokes`), and Morton Z-order sorting (`fast_spatial_sort`).
-- [x] **Eliminate redundant G-code text round-trips:** Pass `Stroke` lists directly from `generate_gcode.py` into `plotter_effects.py` (`apply_effect_to_strokes`) inside `build_archive.py` instead of serializing and re-parsing tens of thousands of G-code lines.
+- [x] **Eliminate redundant G-code text round-trips:** Pass `Stroke` lists directly from `generate_gcode.py` into `effects/gcode_effects.py` (`apply_effect_to_strokes`) inside `build_archive.py` instead of serializing and re-parsing tens of thousands of G-code lines.
 
 ## 2. Bambu Studio 3D Viewport Visualization (`backends/bambu.py`)
 - [x] **Investigate Bambu Studio's `.gcode.3mf` preview parser:** Confirmed via A/B tests that Bambu Studio's `GCodeViewer` strictly requires `E > 0` extrusion moves to render 3D toolpaths or display the Preview legend (`E0`, comments, and metadata alone leave it blank; a single `E0.001` wakes the legend with faint travel lines).

@@ -2,7 +2,7 @@
 build_archive.py — End-to-end orchestrator for pen-plotter jobs.
 
 Accepts either an .svg or a .gcode file, applies border/stitching effects from
-plotter_effects.py, packages the output through the configured machine backend
+effects/gcode_effects.py, packages the output through the configured machine backend
 (e.g., Bambu .gcode.3mf or generic .gcode), and generates a PNG preview.
 
 Usage:
@@ -20,7 +20,7 @@ from typing import Any
 from backends import get_backend_packager
 from common_tools import load_plotter_config, profile_from_motion_cfg
 from generate_gcode import generate_gcode_from_svg
-from plotter_effects import (
+from effects.gcode_effects import (
     add_effect_subparsers,
     apply_border_effect,
     apply_effect_to_strokes,

@@ -24,7 +24,7 @@ This codebase converts 2D vector artwork (`.svg`) and raw toolpaths (`.gcode`) i
 |   - Applies Eulerian trail stitching & O(N log N) Morton Z-order sort   |
 |   - Emits canonical Stroke objects & standard G90/G21/G1 G-code         |
 |                                                                         |
-|  [plotter_effects.py]                                                   |
+|  [effects/gcode_effects.py]                                             |
 |   - Operates purely on 2D Stroke coordinates (X, Y)                     |
 |   - Effects: none, serpentine, side-borders, box-border, serpentine-box |
 |                                                                         |
@@ -63,7 +63,7 @@ This codebase converts 2D vector artwork (`.svg`) and raw toolpaths (`.gcode`) i
 ```
 
 ### Architectural Rules for Contributors & Future Agents
-1. **No Firmware Logic in Core Modules:** `generate_gcode.py`, `plotter_effects.py`, `visualize_gcode.py`, and `batch_processing.py` must never emit proprietary M-codes (e.g., `M400 U1`, `M106 P2`, `M412`) or manipulate `.3mf` ZIP archives directly.
+1. **No Firmware Logic in Core Modules:** `generate_gcode.py`, `effects/`, `visualize_gcode.py`, and `batch_processing.py` must never emit proprietary M-codes (e.g., `M400 U1`, `M106 P2`, `M412`) or manipulate `.3mf` ZIP archives directly.
 2. **Canonical Data Structures & Shared Utilities:** `common_tools.py` holds `Point`, `Stroke`, `GCodeProfile`, `TOOLPATH_START_MARKER`, `TOOLPATH_END_MARKER`, config loading (`load_plotter_config`), and paper-layout clamping (`get_paper_layout`), keeping geometry/preview/boundary scripts decoupled from `vpype` and firmware backends.
 3. **Explicit Delimiter Markers:** Wrapped G-code files delimit core toolpaths using `TOOLPATH_START_MARKER` and `TOOLPATH_END_MARKER` (defined in `common_tools.py` and re-exported from `backends/__init__.py`) so the visualizer and effect inference can inspect any packaged archive without knowing backend-specific header syntax.
 4. **Reachable Workspace Clamping:** All coordinate transformations account for physical pen mount offsets (`pen_offset_x`, `pen_offset_y`) relative to the nozzle carriage, clamping toolpaths to `[max(0, off_x), min(bed_w, bed_w + off_x)]` and `[max(0, off_y), min(bed_h, bed_h + off_y)]` so oversized paper presets (e.g., A4 on a 256x256 mm bed) never exceed physical axis limits.
@@ -78,7 +78,10 @@ pen_plotter/
 ├── common_tools.py               # Shared types, markers, config loader & paper-layout helpers
 ├── path_optimizers.py            # Pluggable merge & travel-order sort algorithm registries
 ├── generate_gcode.py             # SVG -> Stroke / base .gcode converter (pluggable parser/merge/sort)
-├── plotter_effects.py            # Geometric post-processing effects & marker-aware profile inference
+├── effects/
+│   ├── __init__.py               # Public exports for geometric & future raster effects
+│   ├── gcode_effects.py          # Geometric post-processing effects & marker-aware profile inference
+│   └── raster_effects.py         # Raster-to-vector effects stub (crosshatch/spiral/stipple)
 ├── visualize_gcode.py            # Matplotlib interactive GUI viewer & PNG preview renderer
 ├── build_archive.py              # Single-file pipeline orchestrator
 ├── batch_processing.py           # Async ProcessPoolExecutor batch processor
@@ -110,7 +113,7 @@ pen_plotter/
    - In `auto` mode, uses `fast_parse_svg_polylines()` when `merge_algo != "vpype"` and `fit_mode != "actual"`, falling back to `vpype` for curves, basic shapes, transforms, clip paths, or physical-unit `actual` scaling.
    - Geometry is pre-scaled to physical millimeter dimensions before stroke-level merging/sorting so tolerances (`0.05 mm` in `sparse`, `0.20 mm` in `dense`) operate at physical plot scale rather than raw SVG `viewBox` units.
    - Registers new optimizers in `path_optimizers.py` (`MERGE_ALGORITHMS` / `SORT_ALGORITHMS`) without changing the pipeline orchestrator.
-3. **Geometric Effects (`plotter_effects.py`):**
+3. **Geometric Effects (`effects/gcode_effects.py`):**
    - Applies the selected effect (`none`, `serpentine`, `side-borders`, `box-border`, `serpentine-box`).
    - For horizontal scanline art, `_merge_and_sort_rows()` groups fragmented same-row segments within `row_y_tolerance_mm` before alternating row directions and generating linear or cubic Bezier U-turns.
 4. **Backend Packaging (`backends/<backend>.py`):**

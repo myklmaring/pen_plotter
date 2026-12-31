@@ -5,7 +5,7 @@ An open-source, modular Python pipeline for converting vector artwork (`.svg`) a
 ## Features
 * **Machine-Agnostic Core:** Separates vector geometry, path optimization, and previewing from firmware-specific G-code wrappers (`backends/bambu.py`, `backends/generic.py`).
 * **Fast Dense-Map Optimization (`--profile dense`):** Combines a fast XML polyline parser, O(N) spatial-hash Eulerian trail stitching across intersections, and \(O(N \log N)\) Morton Z-order spatial sorting to collapse 100k+ segment street maps in seconds.
-* **Geometric Effects (`plotter_effects.py`):** Supports `serpentine` zig-zag stitching (with cubic Bézier U-turns), `side-borders`, `box-border`, and `serpentine-box`.
+* **Geometric Effects (`effects/gcode_effects.py`):** Supports `serpentine` zig-zag stitching (with cubic Bézier U-turns), `side-borders`, `box-border`, and `serpentine-box`.
 * **Paper Presets & Reachable Bed Clamping:** Configures named paper presets (`6x6`, `a4`, `letter`, `a5`, `4x6`) in `configs/plotter_config.yaml` and automatically clamps oversized dimensions to the toolhead's physical pen-tip reach.
 * **Interactive & PNG Toolpath Previews (`visualize_gcode.py`):** Renders pen-down draw moves, pen-up travel moves, paper/bed boundaries, dimensions, and estimated plot duration (`Draw + Travel + Z`) via Matplotlib.
 * **Async Multi-Core Batch Processing (`batch_processing.py`):** Processes entire folders of SVGs concurrently using `ProcessPoolExecutor`.
@@ -48,7 +48,10 @@ pen_plotter/
 ├── common_tools.py               # Shared types, markers, YAML config loader & paper-layout helpers
 ├── path_optimizers.py            # Pluggable stroke merge & travel-order sort registries
 ├── generate_gcode.py             # SVG -> Stroke / base .gcode converter (pluggable parser/merge/sort)
-├── plotter_effects.py            # Geometric post-processing effects & marker-aware G-code inference
+├── effects/
+│   ├── __init__.py               # Public exports for geometric & future raster effects
+│   ├── gcode_effects.py          # Geometric post-processing effects & marker-aware G-code inference
+│   └── raster_effects.py         # Raster-to-vector effects stub (crosshatch/spiral/stipple)
 ├── visualize_gcode.py            # Matplotlib interactive GUI & PNG preview renderer
 ├── build_archive.py              # Single-file pipeline orchestrator
 ├── batch_processing.py           # Async multi-core folder batch processor

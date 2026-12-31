@@ -1,14 +1,14 @@
 """
-plotter_effects.py — Post-processing library for 2D pen-plotter G-code.
+effects/gcode_effects.py — Post-processing library for 2D pen-plotter G-code.
 
 Automatically infers Z-heights and feedrates from the input G-code and supports
 linear or cubic Bezier spline connections for serpentine stitching and edge-point borders.
 
 Standalone Usage:
-    uv run plotter_effects.py <gcode_file> serpentine [--join-style {linear,spline}]
-    uv run plotter_effects.py <gcode_file> side-borders [--join-style {linear,spline}] [--padding MM]
-    uv run plotter_effects.py <gcode_file> box-border [--padding MM]
-    uv run plotter_effects.py <gcode_file> serpentine-box [--join-style {linear,spline}] [--padding MM]
+    uv run python -m effects.gcode_effects <gcode_file> serpentine [--join-style {linear,spline}]
+    uv run python -m effects.gcode_effects <gcode_file> side-borders [--join-style {linear,spline}] [--padding MM]
+    uv run python -m effects.gcode_effects <gcode_file> box-border [--padding MM]
+    uv run python -m effects.gcode_effects <gcode_file> serpentine-box [--join-style {linear,spline}] [--padding MM]
 """
 
 import argparse

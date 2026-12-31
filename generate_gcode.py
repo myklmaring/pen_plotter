@@ -26,7 +26,7 @@ from common_tools import (
     profile_from_motion_cfg,
 )
 from path_optimizers import MERGE_ALGORITHMS, SORT_ALGORITHMS, get_merge_algorithm, get_sort_algorithm
-from plotter_effects import strokes_to_gcode
+from effects.gcode_effects import strokes_to_gcode
 
 MM_PER_PX = 25.4 / 96.0
 _TOKEN_RE = re.compile(r"[MmLlHhVvZz]|[-+]?(?:\d*\.\d+|\d+)(?:[eE][-+]?\d+)?")

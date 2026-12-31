@@ -26,7 +26,7 @@ from backends.prusaslicer import PrusaSlicerBackend
 from common_tools import GCodeProfile, Stroke, get_paper_layout, load_plotter_config
 from generate_gcode import _resolve_svg_pipeline, fast_parse_svg_polylines, generate_gcode_from_svg
 from path_optimizers import fast_merge_strokes, fast_spatial_sort
-from plotter_effects import format_effect_stem, infer_gcode_profile, parse_strokes
+from effects.gcode_effects import format_effect_stem, infer_gcode_profile, parse_strokes
 
 
 def test_config_profiles_and_paper_clamping():
@@ -205,7 +205,7 @@ def test_module_dependency_boundaries():
         [
             sys.executable,
             "-c",
-            "import sys, visualize_gcode, plotter_effects; "
+            "import sys, visualize_gcode, effects; "
             "assert 'vpype' not in sys.modules and 'backends' not in sys.modules; print('OK')",
         ]
     )
